@@ -5,6 +5,7 @@ import Providers from './components/Providers';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollProgress from './components/ScrollProgress';
+import ServiceWorkerCleanup from './components/ServiceWorkerCleanup';
 import Chatbot from './components/Chatbot';
 import { personalInfo, siteUrl } from '@/constants/data';
 
@@ -124,6 +125,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <Providers>
+          <ServiceWorkerCleanup />
           <ScrollProgress />
           <Navbar />
           <main id="main-content">{children}</main>

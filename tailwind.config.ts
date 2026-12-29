@@ -17,6 +17,7 @@ module.exports = {
         'muted-foreground': 'rgb(var(--muted-foreground) / <alpha-value>)',
         accent: 'rgb(var(--accent) / <alpha-value>)',
         'accent-hover': 'rgb(var(--accent-hover) / <alpha-value>)',
+        'accent-2': 'rgb(var(--accent-2) / <alpha-value>)',
         'accent-soft': 'var(--accent-soft)',
         'accent-foreground': 'rgb(var(--accent-foreground) / <alpha-value>)',
         success: 'rgb(var(--success) / <alpha-value>)',

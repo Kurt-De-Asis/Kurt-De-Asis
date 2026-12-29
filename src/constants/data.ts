@@ -82,8 +82,8 @@ export const experience: ExperienceItem[] = [
     company: 'T-Mobile / iQor',
     location: 'Santa Rosa, Laguna',
     startDate: 'June 2026',
-    endDate: 'Present',
-    current: true,
+    endDate: 'December 2026',
+    current: false,
     summary:
       'Resolved customer inquiries and service concerns through troubleshooting and clear communication.',
     responsibilities: [

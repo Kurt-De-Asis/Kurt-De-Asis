@@ -12,10 +12,13 @@
   --muted-foreground: 154 164 181;
   --accent: 122 162 247;
   --accent-hover: 154 184 250;
+  --accent-2: 94 214 224;
   --accent-soft: rgba(122, 162, 247, 0.12);
   --accent-foreground: 11 13 17;
   --success: 74 222 128;
   --error: 248 113 113;
+  --grid-line: rgba(122, 162, 247, 0.06);
+  --glow: rgba(122, 162, 247, 0.18);
 }
 
 .light {
@@ -27,10 +30,13 @@
   --muted-foreground: 87 96 112;
   --accent: 47 95 208;
   --accent-hover: 36 77 169;
+  --accent-2: 14 116 144;
   --accent-soft: rgba(47, 95, 208, 0.08);
   --accent-foreground: 255 255 255;
   --success: 21 128 61;
   --error: 185 28 28;
+  --grid-line: rgba(47, 95, 208, 0.06);
+  --glow: rgba(47, 95, 208, 0.12);
 }
 
 html {
@@ -43,6 +49,7 @@ body {
   color: rgb(var(--foreground));
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
@@ -53,6 +60,109 @@ body {
 :focus-visible {
   outline: 2px solid rgb(var(--accent));
   outline-offset: 3px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgb(var(--background));
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--border));
+  border: 2px solid rgb(var(--background));
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--accent) / 0.6);
+}
+
+.blueprint-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, black 25%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, black 25%, transparent 100%);
+}
+
+.gradient-text {
+  background: linear-gradient(110deg, rgb(var(--foreground)) 5%, rgb(var(--accent)) 55%, rgb(var(--accent-2)) 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.accent-gradient {
+  background: linear-gradient(120deg, rgb(var(--accent)), rgb(var(--accent-2)));
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+@keyframes aura-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, -18px, 0) scale(1.08);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 32s linear infinite;
+}
+
+.animate-float-slow {
+  animation: float-slow 6s ease-in-out infinite;
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.animate-aura-drift {
+  animation: aura-drift 14s ease-in-out infinite;
+}
+
+.marquee-track:hover .animate-marquee {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {

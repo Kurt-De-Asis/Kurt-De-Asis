@@ -104,8 +104,9 @@ export default function Chatbot() {
         type="button"
         onClick={() => setIsOpen(true)}
         aria-label="Open portfolio assistant"
-        className="fixed bottom-5 right-5 z-50 rounded-full border border-accent/60 bg-surface p-2.5 text-accent shadow-lg transition-colors hover:border-accent hover:bg-surface-hover"
+        className="group fixed bottom-5 right-5 z-50 rounded-full border border-accent/60 bg-surface p-2.5 text-accent shadow-lg transition-all hover:scale-105 hover:border-accent hover:bg-surface-hover hover:shadow-accent/20"
       >
+        <span className="animate-pulse-ring pointer-events-none absolute inset-0 rounded-full border border-accent/60" aria-hidden="true" />
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
         </svg>
