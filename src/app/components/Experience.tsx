@@ -1,143 +1,117 @@
-"use client";
+'use client';
 
-import { motion } from "framer-motion";
-import { Briefcase, Calendar, MapPin, ChevronRight } from "lucide-react";
-import { useState } from "react";
-import { experience } from "@/constants/data";
+import { AnimatePresence, motion } from 'framer-motion';
+import { useState } from 'react';
+import { Calendar, ChevronDown, MapPin } from 'lucide-react';
+import SectionHeading from './SectionHeading';
+import { experience } from '@/constants/data';
 
-const Experience = () => {
+export default function Experience() {
   const [expandedId, setExpandedId] = useState<string | null>(experience[0]?.id ?? null);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 24 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.5,
-        ease: "easeOut" as const
-      }
-    }
-  };
-
-  const toggle = (id: string) => {
-    setExpandedId(prev => (prev === id ? null : id));
-  };
-
   return (
-    <section id="experience" className="py-20 bg-background/30">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <motion.div
-          className="text-center mb-16"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
-        >
-          <motion.h2
-            className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-violet-400 to-violet-200 bg-clip-text text-transparent mb-4"
-            variants={itemVariants}
-          >
-            Work Experience
-          </motion.h2>
-          <motion.p
-            className="text-xl text-foreground/70 max-w-3xl mx-auto"
-            variants={itemVariants}
-          >
-            Development, virtual assistance, and customer support experience that builds reliable,
-            well-rounded professionals.
-          </motion.p>
-        </motion.div>
+    <section id="experience" className="border-t border-border py-20 md:py-28">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <SectionHeading
+          eyebrow="04 / Experience"
+          title="Professional Experience"
+          description="Software development alongside virtual assistance, executive support, and customer service roles."
+        />
 
-        {/* Timeline */}
-        <motion.div
-          className="relative"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-        >
-          <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-violet-800/30" aria-hidden="true" />
+        <ol className="relative space-y-6 border-l border-border pl-6 sm:pl-8">
+          {experience.map((job, index) => {
+            const isExpanded = expandedId === job.id;
+            const panelId = `experience-panel-${job.id}`;
+            const dateLabel = job.current
+              ? `${job.startDate} – Present`
+              : `${job.startDate} – ${job.endDate}`;
 
-          <div className="space-y-8">
-            {experience.map((job) => {
-              const isExpanded = expandedId === job.id;
-              const dateLabel = job.current
-                ? `${job.startDate} – Present`
-                : `${job.startDate} – ${job.endDate}`;
+            return (
+              <li key={job.id} className="relative">
+                <span
+                  className="absolute -left-[31px] top-6 h-2.5 w-2.5 rounded-full border-2 border-background bg-accent sm:-left-[39px]"
+                  aria-hidden="true"
+                />
 
-              return (
-                <motion.div key={job.id} className="relative pl-12 md:pl-16" variants={itemVariants}>
-                  {/* Timeline Dot */}
-                  <div className="absolute left-2 top-6 w-4 h-4 bg-violet-500 rounded-full border-4 border-background z-10" aria-hidden="true" />
-
-                  <motion.div
-                    className="bg-black/40 p-6 rounded-xl border border-violet-800/30 hover:border-violet-600/50 transition-all duration-300 cursor-pointer"
-                    whileHover={{ y: -4 }}
-                    onClick={() => toggle(job.id)}
+                <motion.div
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.4, delay: index * 0.05, ease: 'easeOut' }}
+                  className="rounded-xl border border-border bg-surface"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setExpandedId(isExpanded ? null : job.id)}
+                    aria-expanded={isExpanded}
+                    aria-controls={panelId}
+                    className="flex w-full items-start justify-between gap-4 p-5 text-left transition-colors hover:bg-surface-hover sm:p-6"
                   >
-                    <div className="flex items-start justify-between flex-wrap gap-4">
-                      <div className="flex items-start space-x-4">
-                        <div className="p-3 bg-violet-600/20 rounded-lg hidden md:block">
-                          <Briefcase className="w-6 h-6 text-violet-400" />
-                        </div>
-                        <div>
-                          <h3 className="text-xl font-bold text-foreground">{job.role}</h3>
-                          <p className="text-foreground/70">{job.company}</p>
-                          <div className="flex flex-wrap items-center gap-3 mt-2 text-sm text-foreground/60">
-                            <span className="flex items-center gap-1">
-                              <MapPin className="w-3.5 h-3.5" /> {job.location} ({job.locationType})
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <Calendar className="w-3.5 h-3.5" /> {dateLabel}
-                            </span>
-                          </div>
-                        </div>
+                    <div>
+                      <h3 className="text-base font-semibold text-foreground sm:text-lg">
+                        {job.role}
+                      </h3>
+                      <p className="mt-0.5 text-sm font-medium text-accent">
+                        {job.company}
+                      </p>
+                      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                          {dateLabel}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                          {job.location}
+                        </span>
                       </div>
-                      <ChevronRight
-                        className={`w-5 h-5 text-violet-400 transition-transform duration-300 ${isExpanded ? 'rotate-90' : ''}`}
-                      />
                     </div>
+                    <ChevronDown
+                      className={`mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </button>
 
-                    <p className="text-foreground/70 mt-4 leading-relaxed">{job.summary}</p>
-
+                  <AnimatePresence initial={false}>
                     {isExpanded && (
-                      <div className="mt-5 pt-5 border-t border-violet-800/30 space-y-4">
-                        <h4 className="font-semibold text-violet-400">Key Responsibilities</h4>
-                        <ul className="space-y-2">
-                          {job.responsibilities.map((resp, idx) => (
-                            <li key={idx} className="flex items-start space-x-3 text-foreground/80 text-sm md:text-base">
-                              <span className="mt-2 w-1.5 h-1.5 bg-violet-400 rounded-full flex-shrink-0" />
-                              <span>{resp}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
+                      <motion.div
+                        id={panelId}
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.25, ease: 'easeOut' }}
+                        className="overflow-hidden"
+                      >
+                        <div className="border-t border-border px-5 pb-6 pt-5 sm:px-6">
+                          <p className="text-sm leading-relaxed text-muted-foreground">
+                            {job.summary}
+                          </p>
+                          <h4 className="mt-5 font-mono text-xs uppercase tracking-wider text-accent">
+                            Responsibilities
+                          </h4>
+                          <ul className="mt-3 space-y-2.5">
+                            {job.responsibilities.map((responsibility) => (
+                              <li
+                                key={responsibility}
+                                className="flex items-start gap-3 text-sm leading-relaxed text-muted-foreground"
+                              >
+                                <span
+                                  className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
+                                  aria-hidden="true"
+                                />
+                                <span>{responsibility}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </motion.div>
                     )}
-
-                    <div className="mt-4 text-sm text-violet-400 font-medium">
-                      {isExpanded ? 'Collapse details' : 'View responsibilities'}
-                    </div>
-                  </motion.div>
+                  </AnimatePresence>
                 </motion.div>
-              );
-            })}
-          </div>
-        </motion.div>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </section>
   );
-};
-
-export default Experience;
+}

@@ -1,53 +1,67 @@
-import "./globals.css";
-import { ThemeProvider } from "next-themes";
-import Navbar from "./components/Navbar";
-import Footer from "./components/Footer";
-import ScrollProgress from "./components/ScrollProgress";
-import Chatbot from "./components/Chatbot";
+import type { Metadata } from 'next';
+import { Inter, JetBrains_Mono } from 'next/font/google';
+import './globals.css';
+import Providers from './components/Providers';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import ScrollProgress from './components/ScrollProgress';
+import Chatbot from './components/Chatbot';
+import { personalInfo, siteUrl } from '@/constants/data';
 
-const siteUrl = "https://kurt-de-asis.vercel.app";
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-sans',
+  display: 'swap',
+});
 
-export const metadata = {
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-mono',
+  display: 'swap',
+});
+
+const title = `${personalInfo.name} | Full-Stack Developer & Software Engineer`;
+const description =
+  'Kurt Russel Dizon De Asis is a Full-Stack Developer and Software Engineer with 3+ years of experience building web applications, APIs, and database-backed systems for freelance, academic, and business projects.';
+
+export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Kurt Russel De Asis | Full-Stack Developer & Virtual Assistant",
-  description:
-    "Kurt Russel De Asis — Full-Stack Developer and Virtual Assistant / Executive Support Specialist based in Santa Rosa, Laguna, Philippines. I build reliable web applications (Go, Python, React, Next.js) and provide remote executive support.",
-  keywords:
-    "Kurt Russel De Asis, Full-Stack Developer, Software Developer, Virtual Assistant, Executive Support, Executive Assistant, Go Developer, Python Developer, React Developer, Next.js Developer, Remote Work, Freelance, Santa Rosa Laguna, Philippines",
-  authors: [{ name: "Kurt Russel De Asis" }],
-  creator: "Kurt Russel De Asis",
-  publisher: "Kurt Russel De Asis",
+  title,
+  description,
+  keywords: [
+    'Kurt Russel Dizon De Asis',
+    'Full-Stack Developer',
+    'Software Engineer',
+    'React',
+    'Next.js',
+    'TypeScript',
+    'Go',
+    'Python',
+    'Node.js',
+    'PHP',
+    'PostgreSQL',
+    'MySQL',
+    'REST APIs',
+    'Santa Rosa Laguna',
+    'Philippines',
+  ],
+  authors: [{ name: personalInfo.name }],
+  creator: personalInfo.name,
   alternates: {
     canonical: siteUrl,
   },
-  formatDetection: {
-    email: false,
-    address: false,
-    telephone: false,
-  },
   openGraph: {
-    type: "website",
-    locale: "en_US",
+    type: 'website',
+    locale: 'en_US',
     url: siteUrl,
-    title: "Kurt Russel De Asis | Full-Stack Developer & Virtual Assistant",
-    description:
-      "Full-Stack Developer and Virtual Assistant based in Santa Rosa, Laguna, Philippines. Building reliable web applications and providing remote executive support.",
-    siteName: "Kurt Russel De Asis Portfolio",
-    images: [
-      {
-        url: "/pfp-dark.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Kurt Russel De Asis Portfolio",
-      },
-    ],
+    title,
+    description,
+    siteName: `${personalInfo.name} — Portfolio`,
   },
   twitter: {
-    card: "summary_large_image",
-    title: "Kurt Russel De Asis | Full-Stack Developer & Virtual Assistant",
-    description:
-      "Full-Stack Developer and Virtual Assistant based in Santa Rosa, Laguna, Philippines.",
-    images: ["/pfp-dark.jpg"],
+    card: 'summary_large_image',
+    title,
+    description,
   },
   robots: {
     index: true,
@@ -55,12 +69,46 @@ export const metadata = {
     googleBot: {
       index: true,
       follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
     },
   },
-  category: "technology",
+};
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: personalInfo.name,
+  url: siteUrl,
+  jobTitle: 'Full-Stack Developer | Software Engineer',
+  email: `mailto:${personalInfo.email}`,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Santa Rosa',
+    addressRegion: 'Laguna',
+    addressCountry: 'PH',
+  },
+  alumniOf: {
+    '@type': 'CollegeOrUniversity',
+    name: 'Saint Louis Anne Colleges of San Pedro Laguna Inc.',
+  },
+  sameAs: [personalInfo.github, personalInfo.linkedin],
+  knowsAbout: [
+    'Full-Stack Web Development',
+    'Software Engineering',
+    'Go',
+    'Python',
+    'TypeScript',
+    'JavaScript',
+    'React',
+    'Next.js',
+    'Node.js',
+    'PHP',
+    'PostgreSQL',
+    'MySQL',
+    'REST APIs',
+    'Database Design',
+  ],
 };
 
 export default function RootLayout({
@@ -68,58 +116,20 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: "Kurt Russel De Asis",
-    url: siteUrl,
-    jobTitle: "Full-Stack Developer & Virtual Assistant",
-    email: "mailto:kurtrussel644@gmail.com",
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Santa Rosa",
-      addressRegion: "Laguna",
-      addressCountry: "PH",
-    },
-    alumniOf: {
-      "@type": "EducationalOrganization",
-      name: "Bachelor of Science in Information Technology",
-    },
-    sameAs: [
-      "https://github.com/Kurt-De-Asis",
-      "https://www.linkedin.com/in/de-asis-kurt-russel-dizon-258790343",
-    ],
-    knowsAbout: [
-      "Full-Stack Web Development",
-      "Go",
-      "Python",
-      "React",
-      "Next.js",
-      "Virtual Assistance",
-      "Executive Support",
-      "Email and Calendar Management",
-      "Lead Generation",
-    ],
-  };
-
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
       <body className="bg-background text-foreground">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
-          <div className="relative min-h-screen">
-            <ScrollProgress />
-            <Navbar />
-            <main>
-              {children}
-            </main>
-            <Footer />
-            <Chatbot />
-          </div>
-        </ThemeProvider>
+        <Providers>
+          <ScrollProgress />
+          <Navbar />
+          <main id="main-content">{children}</main>
+          <Footer />
+          <Chatbot />
+        </Providers>
       </body>
     </html>
   );

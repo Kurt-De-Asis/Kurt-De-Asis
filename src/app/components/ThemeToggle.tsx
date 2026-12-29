@@ -1,33 +1,33 @@
-"use client";
+'use client';
 
-import { useTheme } from "next-themes";
-import { Sun, Moon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useTheme } from 'next-themes';
+import { Moon, Sun } from 'lucide-react';
+import { useSyncExternalStore } from 'react';
+
+const subscribe = () => () => {};
 
 export default function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    // Mark mounted to avoid hydration mismatch when reading the theme.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
-  }, []);
+  const { resolvedTheme, setTheme } = useTheme();
+  const mounted = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false
+  );
 
   if (!mounted) {
-    return null;
+    return <span className="inline-block h-9 w-9" aria-hidden="true" />;
   }
+
+  const isDark = resolvedTheme === 'dark';
 
   return (
     <button
-      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      className="p-2.5 rounded-lg border border-violet-500/50 hover:bg-violet-500/20 transition-all duration-200 hover:scale-105 active:scale-95"
+      type="button"
+      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+      className="rounded-lg border border-border bg-surface p-2 text-muted-foreground transition-colors hover:border-accent hover:text-foreground"
     >
-      {theme === "dark" ? (
-        <Sun size={18} className="text-violet-400" />
-      ) : (
-        <Moon size={18} className="text-violet-600" />
-      )}
+      {isDark ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
     </button>
   );
 }

@@ -1,103 +1,68 @@
-"use client";
+'use client';
 
-import { motion } from "framer-motion";
-import { Code, Server, Database, Wrench, Layers, Cpu } from "lucide-react";
-import { softwareSkills } from "@/constants/data";
-import type { SoftwareSkillCategory } from "@/types";
+import { motion } from 'framer-motion';
+import { Code2, Cpu, Database, Layers, Server, Wrench } from 'lucide-react';
+import SectionHeading from './SectionHeading';
+import TechIcon from './TechIcon';
+import { skillCategories, softwareSkills } from '@/constants/data';
+import type { SoftwareSkillCategory } from '@/types';
 
-const Skills = () => {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.2
-      }
-    }
-  };
+const CATEGORY_ICONS: Record<SoftwareSkillCategory, typeof Code2> = {
+  'Programming Languages': Code2,
+  'Frontend Development': Layers,
+  'Backend Development': Server,
+  Databases: Database,
+  'Tools and Development Environment': Wrench,
+  'Development Practices': Cpu,
+};
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.5,
-        ease: "easeOut" as const
-      }
-    }
-  };
+const categories = Object.keys(skillCategories) as SoftwareSkillCategory[];
 
-  const categoryMeta: Record<SoftwareSkillCategory, { icon: React.ReactNode; color: string }> = {
-    'Programming Languages': { icon: <Code className="w-5 h-5" />, color: 'from-violet-500 to-purple-400' },
-    'Frontend / Web': { icon: <Layers className="w-5 h-5" />, color: 'from-blue-500 to-cyan-400' },
-    'Backend': { icon: <Server className="w-5 h-5" />, color: 'from-green-500 to-emerald-400' },
-    'Databases': { icon: <Database className="w-5 h-5" />, color: 'from-purple-500 to-pink-400' },
-    'Development Tools': { icon: <Wrench className="w-5 h-5" />, color: 'from-orange-500 to-red-400' },
-    'Development Skills': { icon: <Cpu className="w-5 h-5" />, color: 'from-yellow-500 to-orange-400' }
-  };
-
-  const categories = Object.keys(categoryMeta) as SoftwareSkillCategory[];
-
+export default function Skills() {
   return (
-    <section id="tech-stack" className="py-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <motion.div
-          className="text-center mb-16"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
-        >
-          <motion.h2
-            className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-violet-400 to-violet-200 bg-clip-text text-transparent mb-4"
-            variants={itemVariants}
-          >
-            Developer Tech Stack
-          </motion.h2>
-          <motion.p
-            className="text-xl text-foreground/70 max-w-3xl mx-auto"
-            variants={itemVariants}
-          >
-            The languages, frameworks, and tools I use to build reliable software solutions.
-          </motion.p>
-        </motion.div>
+    <section id="skills" className="border-t border-border py-20 md:py-28">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <SectionHeading
+          eyebrow="02 / Skills"
+          title="Technical Skills"
+          description="Languages, frameworks, databases, tools, and engineering practices I work with."
+        />
 
-        {/* Skills Grid */}
-        <motion.div
-          className="grid md:grid-cols-2 lg:grid-cols-3 gap-8"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-        >
-          {categories.map((category) => {
-            const categorySkills = softwareSkills.filter(skill => skill.category === category);
-            const meta = categoryMeta[category];
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {categories.map((category, index) => {
+            const Icon = CATEGORY_ICONS[category];
+            const skills = softwareSkills.filter((skill) => skill.category === category);
 
             return (
               <motion.div
                 key={category}
-                className="bg-black/40 p-6 rounded-xl border border-violet-800/30 hover:border-violet-600/50 transition-all duration-300"
-                variants={itemVariants}
-                whileHover={{ y: -5, scale: 1.01 }}
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.4, delay: (index % 3) * 0.06, ease: 'easeOut' }}
+                className="flex flex-col rounded-xl border border-border bg-surface p-6"
               >
-                <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-lg font-semibold text-foreground flex items-center gap-3">
-                    <span className={`p-2 rounded-lg bg-gradient-to-r ${meta.color} bg-opacity-20`}>
-                      {meta.icon}
-                    </span>
-                    {category}
-                  </h3>
+                <div className="flex items-start gap-3">
+                  <span className="rounded-lg bg-accent-soft p-2 text-accent">
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 className="text-base font-semibold text-foreground">
+                      {skillCategories[category].label}
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                      {skillCategories[category].description}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
-                  {categorySkills.map((skill) => (
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {skills.map((skill) => (
                     <span
                       key={skill.id}
-                      className="px-3 py-1.5 bg-violet-600/20 text-violet-300 text-sm rounded-full border border-violet-600/30"
+                      className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:border-accent hover:text-foreground"
                     >
+                      <TechIcon name={skill.name} />
                       {skill.name}
                     </span>
                   ))}
@@ -105,10 +70,8 @@ const Skills = () => {
               </motion.div>
             );
           })}
-        </motion.div>
+        </div>
       </div>
     </section>
   );
-};
-
-export default Skills;
+}

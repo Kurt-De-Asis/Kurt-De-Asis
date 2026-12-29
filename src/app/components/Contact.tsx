@@ -1,57 +1,35 @@
-"use client";
+'use client';
 
-import { motion } from "framer-motion";
-import { Mail, Phone, MapPin, Send, User, MessageSquare } from "lucide-react";
-import { useState } from "react";
-import { socialLinks } from "@/constants/data";
+import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { ArrowUpRight, Github, Linkedin, Mail, Send } from 'lucide-react';
+import SectionHeading from './SectionHeading';
+import { personalInfo } from '@/constants/data';
+import type { ContactFormData } from '@/types';
 
-interface FormState {
-  name: string;
-  email: string;
-  subject: string;
-  message: string;
-}
+const INITIAL_FORM: ContactFormData = {
+  name: '',
+  email: '',
+  subject: '',
+  message: '',
+};
 
-const Contact = () => {
-  const [formData, setFormData] = useState<FormState>({
-    name: '',
-    email: '',
-    subject: '',
-    message: ''
-  });
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export default function Contact() {
+  const [formData, setFormData] = useState<ContactFormData>(INITIAL_FORM);
   const [honeypot, setHoneypot] = useState('');
-  const [errors, setErrors] = useState<Partial<FormState>>({});
+  const [errors, setErrors] = useState<Partial<ContactFormData>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.3
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.6,
-        ease: "easeOut" as const
-      }
-    }
-  };
+  const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [feedback, setFeedback] = useState('');
 
   const validate = (): boolean => {
-    const next: Partial<FormState> = {};
+    const next: Partial<ContactFormData> = {};
     if (!formData.name.trim()) next.name = 'Please enter your name.';
     if (!formData.email.trim()) {
       next.email = 'Please enter your email.';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    } else if (!EMAIL_PATTERN.test(formData.email.trim())) {
       next.email = 'Please enter a valid email address.';
     }
     if (!formData.subject.trim()) next.subject = 'Please add a subject.';
@@ -60,335 +38,259 @@ const Contact = () => {
     return Object.keys(next).length === 0;
   };
 
-  const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  const handleChange = (
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-    setErrors(prev => ({ ...prev, [name]: undefined }));
+    const { name, value } = event.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: undefined }));
+    setStatus('idle');
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     if (!validate()) return;
 
-    // Honeypot anti-spam: silently drop submissions from bots
     if (honeypot) {
-      setSubmitStatus('success');
-      setFormData({ name: '', email: '', subject: '', message: '' });
+      setFormData(INITIAL_FORM);
+      setStatus('success');
+      setFeedback('Thank you! Your message has been sent.');
       return;
     }
 
     setIsSubmitting(true);
-    setSubmitStatus('idle');
+    setStatus('idle');
+    setFeedback('');
 
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...formData, website: honeypot }),
       });
+      const data: { error?: string; message?: string } = await response.json().catch(() => ({}));
 
       if (response.ok) {
-        setSubmitStatus('success');
-        setFormData({ name: '', email: '', subject: '', message: '' });
+        setStatus('success');
+        setFeedback(data.message ?? 'Thank you! Your message has been sent.');
+        setFormData(INITIAL_FORM);
       } else {
-        setSubmitStatus('error');
+        setStatus('error');
+        setFeedback(
+          data.error ?? 'Something went wrong. Please try again or email me directly.'
+        );
       }
-    } catch (error) {
-      console.error('Error submitting form:', error);
-      setSubmitStatus('error');
+    } catch {
+      setStatus('error');
+      setFeedback('Network error. Please try again or email me directly.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const inputClass = (field: keyof FormState) =>
-    `w-full px-4 py-3 bg-black/60 border rounded-lg text-foreground placeholder-foreground/50 focus:outline-none focus:ring-2 focus:ring-violet-500/20 transition-all ${
-      errors[field]
-        ? 'border-red-500/60'
-        : 'border-violet-600/30 focus:border-violet-500'
+  const fieldClass = (field: keyof ContactFormData) =>
+    `w-full rounded-lg border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/70 outline-none transition-colors focus:border-accent ${
+      errors[field] ? 'border-error' : 'border-border'
     }`;
 
   return (
-    <section id="contact" className="py-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <motion.div
-          className="text-center mb-16"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
-        >
-          <motion.h2
-            className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-violet-400 to-violet-200 bg-clip-text text-transparent mb-4"
-            variants={itemVariants}
-          >
-            Let&apos;s Build Something Great
-          </motion.h2>
-          <motion.p
-            className="text-xl text-foreground/70 max-w-3xl mx-auto"
-            variants={itemVariants}
-          >
-            — or make your workflow easier. I&apos;m available for development projects,
-            virtual assistance, and remote opportunities.
-          </motion.p>
-        </motion.div>
+    <section id="contact" className="border-t border-border py-20 md:py-28">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <SectionHeading
+          eyebrow="05 / Contact"
+          title="Get in Touch"
+          description="Open to full-time roles, contract work, and freelance development projects. Send a message or reach me directly."
+        />
 
-        <motion.div
-          className="grid lg:grid-cols-2 gap-12 items-start"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
-        >
-          {/* Contact Information */}
-          <motion.div variants={itemVariants} className="space-y-8">
-            <div className="space-y-4">
-              <h3 className="text-2xl font-bold text-violet-400">Get in Touch</h3>
-              <p className="text-foreground/70">
-                Whether you have a development project, need executive support, or want to discuss
-                a remote opportunity — I&apos;d love to hear from you.
+        <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+          <div className="space-y-6">
+            <a
+              href={`mailto:${personalInfo.email}`}
+              className="flex items-center gap-4 rounded-xl border border-border bg-surface p-5 transition-colors hover:border-accent/60"
+            >
+              <span className="rounded-lg bg-accent-soft p-2.5 text-accent">
+                <Mail className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                  Email
+                </p>
+                <p className="mt-1 truncate text-sm font-medium text-foreground">
+                  {personalInfo.email}
+                </p>
+              </div>
+              <ArrowUpRight className="ml-auto h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            </a>
+
+            <div>
+              <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                Profiles
               </p>
-            </div>
-
-            {/* Contact Methods */}
-            <div className="space-y-4">
-              <div className="flex items-center space-x-4 p-4 bg-black/40 rounded-xl border border-violet-800/30">
-                <div className="p-3 bg-violet-600/20 rounded-lg">
-                  <Mail className="w-6 h-6 text-violet-400" />
-                </div>
-                <div>
-                  <h4 className="font-semibold text-foreground">Email</h4>
-                  <a href={`mailto:${socialLinks.email}`} className="text-foreground/70 hover:text-violet-400 transition-colors">
-                    {socialLinks.email}
-                  </a>
-                </div>
-              </div>
-
-              <div className="flex items-center space-x-4 p-4 bg-black/40 rounded-xl border border-violet-800/30">
-                <div className="p-3 bg-violet-600/20 rounded-lg">
-                  <Phone className="w-6 h-6 text-violet-400" />
-                </div>
-                <div>
-                  <h4 className="font-semibold text-foreground">Phone</h4>
-                  <span className="text-foreground/70">{socialLinks.phone}</span>
-                </div>
-              </div>
-
-              <div className="flex items-center space-x-4 p-4 bg-black/40 rounded-xl border border-violet-800/30">
-                <div className="p-3 bg-violet-600/20 rounded-lg">
-                  <MapPin className="w-6 h-6 text-violet-400" />
-                </div>
-                <div>
-                  <h4 className="font-semibold text-foreground">Location</h4>
-                  <span className="text-foreground/70">Santa Rosa, Laguna, Philippines</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Social Links */}
-            <div className="space-y-4">
-              <h4 className="font-semibold text-violet-400">Connect with Me</h4>
-              <div className="flex space-x-4">
-                <motion.a
-                  href={socialLinks.github}
+              <div className="mt-3 flex flex-wrap gap-3">
+                <a
+                  href={personalInfo.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="GitHub profile"
-                  className="p-3 bg-violet-600/20 rounded-lg border border-violet-600/30 hover:bg-violet-600/40 transition-colors"
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.95 }}
+                  className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-sm text-foreground transition-colors hover:border-accent/60"
                 >
-                  <svg className="w-6 h-6 text-violet-400" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                  </svg>
-                </motion.a>
-
-                <motion.a
-                  href={socialLinks.linkedin}
+                  <Github className="h-4 w-4 text-accent" aria-hidden="true" />
+                  GitHub
+                  <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+                </a>
+                <a
+                  href={personalInfo.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="LinkedIn profile"
-                  className="p-3 bg-violet-600/20 rounded-lg border border-violet-600/30 hover:bg-violet-600/40 transition-colors"
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.95 }}
+                  className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-sm text-foreground transition-colors hover:border-accent/60"
                 >
-                  <svg className="w-6 h-6 text-violet-400" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-                  </svg>
-                </motion.a>
-
-                <motion.a
-                  href={socialLinks.facebook}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Facebook profile"
-                  className="p-3 bg-violet-600/20 rounded-lg border border-violet-600/30 hover:bg-violet-600/40 transition-colors"
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  <svg className="w-6 h-6 text-violet-400" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M22.675 0h-21.35C.595 0 0 .592 0 1.323v21.354C0 23.407.595 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.462.099 2.793.143v3.24l-1.918.001c-1.504 0-1.795.716-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.324-.593 1.324-1.323V1.323C24 .592 23.405 0 22.675 0z"/>
-                  </svg>
-                </motion.a>
+                  <Linkedin className="h-4 w-4 text-accent" aria-hidden="true" />
+                  LinkedIn
+                  <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+                </a>
               </div>
             </div>
-          </motion.div>
 
-          {/* Contact Form */}
-          <motion.div variants={itemVariants}>
-            <div className="bg-black/40 p-8 rounded-xl border border-violet-800/30">
-              <h3 className="text-2xl font-bold text-violet-400 mb-6">Send Me a Message</h3>
+            <p className="text-sm text-muted-foreground">
+              Based in {personalInfo.location}.
+            </p>
+          </div>
 
-              <form onSubmit={handleSubmit} noValidate className="space-y-6">
-                <div className="grid md:grid-cols-2 gap-6">
-                  <div>
-                    <label htmlFor="name" className="block text-sm font-medium text-foreground/70 mb-2">
-                      Your Name
-                    </label>
-                    <div className="relative">
-                      <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-violet-400" />
-                      <input
-                        type="text"
-                        id="name"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleInputChange}
-                        className={`${inputClass('name')} pl-10 ${errors.name ? '!border-red-500/60' : ''}`}
-                        placeholder="Enter your full name"
-                        aria-invalid={!!errors.name}
-                      />
-                    </div>
-                    {errors.name && <p className="mt-1 text-xs text-red-400">{errors.name}</p>}
-                  </div>
-
-                  <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-foreground/70 mb-2">
-                      Your Email
-                    </label>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-violet-400" />
-                      <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleInputChange}
-                        className={`${inputClass('email')} pl-10 ${errors.email ? '!border-red-500/60' : ''}`}
-                        placeholder="your.email@example.com"
-                        aria-invalid={!!errors.email}
-                      />
-                    </div>
-                    {errors.email && <p className="mt-1 text-xs text-red-400">{errors.email}</p>}
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="subject" className="block text-sm font-medium text-foreground/70 mb-2">
-                    Subject
-                  </label>
-                  <input
-                    type="text"
-                    id="subject"
-                    name="subject"
-                    value={formData.subject}
-                    onChange={handleInputChange}
-                    className={`${inputClass('subject')} ${errors.subject ? '!border-red-500/60' : ''}`}
-                    placeholder="What&apos;s this about?"
-                    aria-invalid={!!errors.subject}
-                  />
-                  {errors.subject && <p className="mt-1 text-xs text-red-400">{errors.subject}</p>}
-                </div>
-
-                <div>
-                  <label htmlFor="message" className="block text-sm font-medium text-foreground/70 mb-2">
-                    Your Message
-                  </label>
-                  <div className="relative">
-                    <MessageSquare className="absolute left-3 top-4 w-5 h-5 text-violet-400" />
-                    <textarea
-                      id="message"
-                      name="message"
-                      value={formData.message}
-                      onChange={handleInputChange}
-                      rows={6}
-                      className={`${inputClass('message')} pl-10 ${errors.message ? '!border-red-500/60' : ''}`}
-                      placeholder="Tell me about your project, support needs, or just say hello!"
-                      aria-invalid={!!errors.message}
-                    />
-                  </div>
-                  {errors.message && <p className="mt-1 text-xs text-red-400">{errors.message}</p>}
-                </div>
-
-                {/* Hidden honeypot field to catch bots */}
-                <div className="hidden" aria-hidden="true">
-                  <label htmlFor="website">Website</label>
-                  <input
-                    type="text"
-                    id="website"
-                    name="website"
-                    value={honeypot}
-                    onChange={e => setHoneypot(e.target.value)}
-                    tabIndex={-1}
-                    autoComplete="off"
-                  />
-                </div>
-
-                <motion.button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full flex items-center justify-center space-x-3 px-6 py-4 bg-violet-600 hover:bg-violet-700 disabled:bg-violet-600/50 text-white font-semibold rounded-lg transition-all duration-300 transform hover:-translate-y-1 shadow-lg shadow-violet-500/25 disabled:cursor-not-allowed"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  <Send className="w-5 h-5" />
-                  <span>{isSubmitting ? 'Sending...' : 'Send Message'}</span>
-                </motion.button>
-
-                {submitStatus === 'success' && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="p-4 bg-green-600/20 border border-green-600/50 rounded-lg text-green-400 text-center"
-                    role="status"
-                  >
-                    Thank you! Your message has been sent successfully. I&apos;ll get back to you soon!
-                  </motion.div>
-                )}
-
-                {submitStatus === 'error' && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="p-4 bg-red-600/20 border border-red-600/50 rounded-lg text-red-400 text-center"
-                    role="alert"
-                  >
-                    Something went wrong. Please try again or contact me directly via email.
-                  </motion.div>
-                )}
-              </form>
-            </div>
-          </motion.div>
-        </motion.div>
-
-        {/* Contact CTA */}
-        <motion.div className="mt-16 text-center" variants={itemVariants}>
-          <motion.button
-            onClick={() => window.location.href = `mailto:${socialLinks.email}`}
-            className="px-8 py-4 border-2 border-violet-600 hover:border-violet-400 hover:bg-violet-600/20 text-violet-400 font-semibold rounded-lg transition-all duration-300 transform hover:-translate-y-1"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+          <motion.form
+            onSubmit={handleSubmit}
+            noValidate
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.45, ease: 'easeOut' }}
+            className="rounded-xl border border-border bg-surface p-6 sm:p-8"
           >
-            Or Email Me Directly
-          </motion.button>
-        </motion.div>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="contact-name" className="mb-2 block text-xs font-medium text-foreground">
+                  Name
+                </label>
+                <input
+                  id="contact-name"
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  placeholder="Your name"
+                  aria-invalid={Boolean(errors.name)}
+                  aria-describedby={errors.name ? 'contact-name-error' : undefined}
+                  className={fieldClass('name')}
+                />
+                {errors.name && (
+                  <p id="contact-name-error" className="mt-1.5 text-xs text-error">
+                    {errors.name}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="contact-email" className="mb-2 block text-xs font-medium text-foreground">
+                  Email
+                </label>
+                <input
+                  id="contact-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder="you@example.com"
+                  aria-invalid={Boolean(errors.email)}
+                  aria-describedby={errors.email ? 'contact-email-error' : undefined}
+                  className={fieldClass('email')}
+                />
+                {errors.email && (
+                  <p id="contact-email-error" className="mt-1.5 text-xs text-error">
+                    {errors.email}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="mt-5">
+              <label htmlFor="contact-subject" className="mb-2 block text-xs font-medium text-foreground">
+                Subject
+              </label>
+              <input
+                id="contact-subject"
+                name="subject"
+                type="text"
+                value={formData.subject}
+                onChange={handleChange}
+                placeholder="Project, role, or inquiry"
+                aria-invalid={Boolean(errors.subject)}
+                aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
+                className={fieldClass('subject')}
+              />
+              {errors.subject && (
+                <p id="contact-subject-error" className="mt-1.5 text-xs text-error">
+                  {errors.subject}
+                </p>
+              )}
+            </div>
+
+            <div className="mt-5">
+              <label htmlFor="contact-message" className="mb-2 block text-xs font-medium text-foreground">
+                Message
+              </label>
+              <textarea
+                id="contact-message"
+                name="message"
+                rows={6}
+                value={formData.message}
+                onChange={handleChange}
+                placeholder="Tell me about your project or opportunity..."
+                aria-invalid={Boolean(errors.message)}
+                aria-describedby={errors.message ? 'contact-message-error' : undefined}
+                className={`${fieldClass('message')} resize-y`}
+              />
+              {errors.message && (
+                <p id="contact-message-error" className="mt-1.5 text-xs text-error">
+                  {errors.message}
+                </p>
+              )}
+            </div>
+
+            <div className="hidden" aria-hidden="true">
+              <label htmlFor="contact-website">Website</label>
+              <input
+                id="contact-website"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(event) => setHoneypot(event.target.value)}
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <Send className="h-4 w-4" aria-hidden="true" />
+              {isSubmitting ? 'Sending...' : 'Send Message'}
+            </button>
+
+            {status === 'success' && (
+              <p role="status" className="mt-4 rounded-lg border border-success/40 bg-accent-soft px-4 py-3 text-sm text-success">
+                {feedback}
+              </p>
+            )}
+            {status === 'error' && (
+              <p role="alert" className="mt-4 rounded-lg border border-error/40 bg-accent-soft px-4 py-3 text-sm text-error">
+                {feedback}
+              </p>
+            )}
+          </motion.form>
+        </div>
       </div>
     </section>
   );
-};
-
-export default Contact;
+}

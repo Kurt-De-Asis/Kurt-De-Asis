@@ -1,121 +1,87 @@
-"use client";
+'use client';
 
-import { motion } from "framer-motion";
-import { useState, useEffect } from "react";
-import { Menu, X } from "lucide-react";
-import { navigation } from "@/constants/data";
-import ThemeToggle from "./ThemeToggle";
+import { useState, useEffect } from 'react';
+import { Menu, X } from 'lucide-react';
+import { navigation } from '@/constants/data';
+import ThemeToggle from './ThemeToggle';
 
-const Navbar = () => {
+export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const handleScroll = () => setIsScrolled(window.scrollY > 10);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const handleLinkClick = () => {
-    setIsOpen(false);
-  };
-
   return (
-    <>
-      {/* Mobile Menu Overlay */}
-      {isOpen && (
-        <div 
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden"
-          onClick={() => setIsOpen(false)}
-        />
-      )}
-
-      <motion.nav
-        initial={{ y: -50, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
-        className={`fixed w-full backdrop-blur-md border-b transition-all duration-300 z-50 ${
-          isScrolled 
-            ? "bg-[#0B0B0F]/95 dark:bg-[#0B0B0F]/95 bg-white/95 border-violet-500/30 dark:border-violet-500/30 shadow-xl shadow-violet-500/5" 
-            : "bg-[#0B0B0F]/60 dark:bg-[#0B0B0F]/60 bg-white/60 border-violet-500/20 dark:border-violet-500/20"
-        }`}
+    <header
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-colors ${
+        isScrolled
+          ? 'border-border bg-background/95 backdrop-blur-md'
+          : 'border-transparent bg-background/80 backdrop-blur-sm'
+      }`}
+    >
+      <nav
+        aria-label="Primary"
+        className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            {/* Logo */}
-            <motion.a
-              href="#home"
-              aria-label="Back to top"
-              className="text-2xl font-bold bg-gradient-to-r from-violet-400 via-violet-500 to-violet-300 dark:from-violet-400 dark:via-violet-500 dark:to-violet-300 from-violet-700 via-violet-600 to-violet-500 bg-clip-text text-transparent"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+        <a
+          href="#home"
+          className="font-mono text-sm font-semibold tracking-tight text-foreground"
+        >
+          kurt.dev
+        </a>
+
+        <div className="hidden items-center gap-7 md:flex">
+          {navigation.slice(1).map((item) => (
+            <a
+              key={item.id}
+              href={item.href}
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              Kurt.dev
-            </motion.a>
-
-            {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center space-x-8">
-              {navigation.map((item) => (
-                <motion.a
-                  key={item.id}
-                  href={item.href}
-                  className="dark:text-white/80 text-gray-800 dark:hover:text-violet-400 hover:text-violet-600 transition-colors duration-300 font-medium relative group"
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  {item.label}
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-violet-500 transition-all duration-300 group-hover:w-full" />
-                </motion.a>
-              ))}
-              <ThemeToggle />
-            </div>
-
-            {/* Mobile Menu Button */}
-            <div className="lg:hidden flex items-center space-x-3">
-              <ThemeToggle />
-              <button
-                onClick={() => setIsOpen(!isOpen)}
-                className="p-2 rounded-lg border border-violet-500/50 hover:bg-violet-500/20 transition-colors"
-                aria-label="Toggle menu"
-              >
-                {isOpen ? (
-                  <X className="w-6 h-6 text-violet-600 dark:text-violet-400" />
-                ) : (
-                  <Menu className="w-6 h-6 text-violet-600 dark:text-violet-400" />
-                )}
-              </button>
-            </div>
-          </div>
-
-          {/* Mobile Navigation */}
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: isOpen ? 1 : 0, height: isOpen ? "auto" : 0 }}
-            transition={{ duration: 0.3 }}
-            className="lg:hidden overflow-hidden border-t border-violet-500/20"
-          >
-            <div className="py-4 space-y-4">
-              {navigation.map((item) => (
-                <motion.a
-                  key={item.id}
-                  href={item.href}
-                  onClick={handleLinkClick}
-                  className="block py-2 text-lg dark:text-white/80 text-gray-800 dark:hover:text-violet-400 hover:text-violet-600 transition-colors"
-                  whileHover={{ x: 10 }}
-                  transition={{ type: "spring", stiffness: 300 }}
-                >
-                  {item.label}
-                </motion.a>
-              ))}
-            </div>
-          </motion.div>
+              {item.label}
+            </a>
+          ))}
+          <ThemeToggle />
         </div>
-      </motion.nav>
-    </>
-  );
-};
 
-export default Navbar;
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setIsOpen((open) => !open)}
+            aria-expanded={isOpen}
+            aria-controls="mobile-navigation"
+            aria-label={isOpen ? 'Close menu' : 'Open menu'}
+            className="rounded-lg border border-border bg-surface p-2 text-foreground transition-colors hover:bg-surface-hover"
+          >
+            {isOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+          </button>
+        </div>
+      </nav>
+
+      {isOpen && (
+        <div
+          id="mobile-navigation"
+          className="border-t border-border bg-background px-4 pb-5 pt-3 md:hidden"
+        >
+          <div className="flex flex-col">
+            {navigation.slice(1).map((item) => (
+              <a
+                key={item.id}
+                href={item.href}
+                onClick={() => setIsOpen(false)}
+                className="rounded-md px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

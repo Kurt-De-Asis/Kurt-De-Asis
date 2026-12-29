@@ -1,39 +1,33 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 
-const ScrollProgress = () => {
-  const [scrollProgress, setScrollProgress] = useState(0);
+export default function ScrollProgress() {
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     const handleScroll = () => {
-      const scrollTop = window.pageYOffset;
-      const docHeight = document.body.offsetHeight;
-      const winHeight = window.innerHeight;
-      const scrollPercent = scrollTop / (docHeight - winHeight);
-      const scrollPercentRounded = Math.round(scrollPercent * 100);
-      setScrollProgress(scrollPercentRounded);
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(scrollable > 0 ? Math.min(100, (window.scrollY / scrollable) * 100) : 0);
     };
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
   }, []);
 
   return (
-    <motion.div
-      className="fixed top-0 left-0 w-full h-1 bg-violet-800/20 dark:bg-violet-800/20 bg-violet-200 z-50"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.3 }}
-    >
+    <div className="fixed inset-x-0 top-0 z-[60] h-0.5 bg-transparent" aria-hidden="true">
       <motion.div
-        className="h-full bg-gradient-to-r from-violet-500 to-violet-300 dark:from-violet-500 dark:to-violet-300 from-violet-600 to-violet-400"
-        style={{ width: `${scrollProgress}%` }}
-        transition={{ duration: 0.1, ease: "easeOut" }}
+        className="h-full bg-accent"
+        style={{ width: `${progress}%` }}
+        transition={{ duration: 0.1 }}
       />
-    </motion.div>
+    </div>
   );
-};
-
-export default ScrollProgress;
+}

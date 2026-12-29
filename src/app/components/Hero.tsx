@@ -1,176 +1,179 @@
-"use client";
+'use client';
 
-import { motion } from "framer-motion";
-import { ArrowDown, Download, Mail, Briefcase } from "lucide-react";
-import { personalInfo } from "@/constants/data";
+import { motion } from 'framer-motion';
+import Image from 'next/image';
+import { ArrowDownRight, ArrowUpRight, Github, Linkedin, Mail } from 'lucide-react';
+import { personalInfo } from '@/constants/data';
 
-const Hero = () => {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.25,
-        delayChildren: 0.2
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring" as const,
-        damping: 14,
-        stiffness: 100
-      }
-    }
-  };
-
-  const scrollToSection = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
-  return (
-    <section id="home" className="min-h-screen flex flex-col justify-center items-center text-center px-4 relative overflow-hidden pt-24 md:pt-32">
-      {/* Animated Background Elements */}
-      <div className="absolute inset-0 -z-10" aria-hidden="true">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-violet-500/10 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute top-3/4 right-1/4 w-96 h-96 bg-violet-300/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
-      </div>
-
-      <motion.div
-        className="max-w-4xl mx-auto"
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        {/* Profile Picture */}
-        <motion.div
-          className="mb-8 flex justify-center"
-          variants={itemVariants}
-        >
-          <div className="relative">
-            <div className="w-40 h-40 md:w-48 md:h-48 rounded-full overflow-hidden border-4 border-violet-500/30 shadow-2xl">
-              <img
-                src="/pfp-light.jpg"
-                alt={personalInfo.name}
-                className="w-full h-full object-cover dark:hidden"
-              />
-              <img
-                src="/pfp-dark.jpg"
-                alt={personalInfo.name}
-                className="w-full h-full object-cover hidden dark:block"
-              />
-            </div>
-            <motion.div
-              className="absolute bottom-2 right-2 w-6 h-6 bg-green-500 rounded-full border-4 border-background"
-              animate={{ scale: [1, 1.1, 1] }}
-              transition={{ duration: 2, repeat: Infinity }}
-              aria-label="Available for work"
-            />
-          </div>
-        </motion.div>
-
-        {/* Name */}
-        <motion.h1
-          className="text-4xl md:text-6xl font-bold mb-4"
-          variants={itemVariants}
-        >
-          <span className="bg-gradient-to-r from-violet-400 via-violet-300 to-violet-200 bg-clip-text text-transparent">
-            {personalInfo.name}
-          </span>
-        </motion.h1>
-
-        {/* Headline */}
-        <motion.h2
-          className="text-2xl md:text-3xl text-foreground/90 mb-6 font-medium"
-          variants={itemVariants}
-        >
-          {personalInfo.title}
-        </motion.h2>
-
-        {/* Supporting Statement */}
-        <motion.p
-          className="text-lg md:text-xl text-foreground/70 mb-10 max-w-3xl mx-auto leading-relaxed"
-          variants={itemVariants}
-        >
-          I build reliable digital solutions as a software developer — and help businesses
-          stay organized and productive through technical and administrative support
-          as a virtual assistant.
-        </motion.p>
-
-        {/* Call to Action Buttons */}
-        <motion.div
-          className="flex flex-col sm:flex-row gap-4 justify-center items-center flex-wrap"
-          variants={itemVariants}
-        >
-          <motion.button
-            onClick={() => scrollToSection('projects')}
-            className="group relative px-8 py-4 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-xl transition-all duration-300 shadow-lg shadow-violet-500/25 hover:shadow-violet-500/40 transform hover:-translate-y-1 w-full sm:w-auto"
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.97 }}
-          >
-            <span className="relative z-10 flex items-center justify-center gap-2">
-              <Briefcase className="w-5 h-5" />
-              View My Work
-            </span>
-            <div className="absolute inset-0 bg-gradient-to-r from-violet-500 to-violet-400 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-          </motion.button>
-
-          <motion.button
-            onClick={() => scrollToSection('contact')}
-            className="px-8 py-4 bg-violet-600/15 border border-violet-600 text-violet-700 dark:text-violet-300 font-semibold rounded-xl transition-all duration-300 transform hover:-translate-y-1 hover:bg-violet-600/25 w-full sm:w-auto"
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.97 }}
-          >
-            Hire Me
-          </motion.button>
-
-          <motion.button
-            onClick={() => scrollToSection('contact')}
-            className="px-8 py-4 border-2 border-violet-600 hover:border-violet-400 hover:bg-violet-600/20 text-violet-400 font-semibold rounded-xl transition-all duration-300 transform hover:-translate-y-1 w-full sm:w-auto"
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.97 }}
-          >
-            <span className="flex items-center justify-center gap-2">
-              <Mail className="w-5 h-5" />
-              Contact Me
-            </span>
-          </motion.button>
-
-          <motion.button
-            onClick={() => window.open(personalInfo.resumeUrl, '_blank')}
-            className="px-8 py-4 border-2 border-violet-600 hover:border-violet-400 hover:bg-violet-600/20 text-violet-400 font-semibold rounded-xl transition-all duration-300 transform hover:-translate-y-1 w-full sm:w-auto"
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.97 }}
-          >
-            <span className="flex items-center justify-center gap-2">
-              <Download className="w-5 h-5" />
-              Download Resume
-            </span>
-          </motion.button>
-        </motion.div>
-
-        {/* Scroll Indicator */}
-        <motion.div
-          className="mt-16 animate-bounce"
-          variants={itemVariants}
-          onClick={() => scrollToSection('about')}
-          whileHover={{ scale: 1.2 }}
-          whileTap={{ scale: 0.8 }}
-        >
-          <ArrowDown className="w-8 h-8 text-violet-400 mx-auto cursor-pointer" />
-          <span className="text-sm text-foreground/60 mt-2 block">Scroll to explore</span>
-        </motion.div>
-      </motion.div>
-    </section>
-  );
+const fadeUp = {
+  hidden: { opacity: 0, y: 16 },
+  visible: { opacity: 1, y: 0 },
 };
 
-export default Hero;
+export default function Hero() {
+  return (
+    <section
+      id="home"
+      className="relative flex min-h-[calc(100vh-4rem)] items-center border-b border-border pt-24 pb-16 sm:pt-28"
+    >
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 px-4 sm:px-6 lg:px-8">
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          transition={{ staggerChildren: 0.08, delayChildren: 0.05 }}
+        >
+          <motion.div variants={fadeUp} className="flex items-center gap-3 mb-7">
+            <div className="relative h-11 w-11 overflow-hidden rounded-lg border border-border bg-surface">
+              <Image
+                src="/pfp-light.jpg"
+                alt={personalInfo.name}
+                width={44}
+                height={44}
+                className="h-full w-full object-cover dark:hidden"
+                priority
+              />
+              <Image
+                src="/pfp-dark.jpg"
+                alt=""
+                width={44}
+                height={44}
+                className="hidden h-full w-full object-cover dark:block"
+                priority
+              />
+            </div>
+            <span className="font-mono text-xs text-muted-foreground">
+              {personalInfo.location}
+            </span>
+          </motion.div>
+
+          <motion.h1
+            variants={fadeUp}
+            className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl lg:text-6xl"
+          >
+            {personalInfo.name}
+          </motion.h1>
+
+          <motion.p
+            variants={fadeUp}
+            className="mt-4 text-lg font-medium text-accent sm:text-xl"
+          >
+            {personalInfo.title}
+          </motion.p>
+
+          <motion.p
+            variants={fadeUp}
+            className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg"
+          >
+            I build practical, reliable, and maintainable web applications and software
+            solutions — from frontend interfaces and backend APIs to database design,
+            testing, and deployment.
+          </motion.p>
+
+          <motion.div
+            variants={fadeUp}
+            className="mt-9 flex flex-wrap items-center gap-3"
+          >
+            <a
+              href="#projects"
+              className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover"
+            >
+              View Projects
+              <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a
+              href="#contact"
+              className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-5 py-3 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover"
+            >
+              Contact Me
+            </a>
+          </motion.div>
+
+          <motion.div
+            variants={fadeUp}
+            className="mt-8 flex flex-wrap items-center gap-5 text-sm text-muted-foreground"
+          >
+            <a
+              href={personalInfo.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 transition-colors hover:text-foreground"
+            >
+              <Github className="h-4 w-4" aria-hidden="true" />
+              GitHub
+              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+            </a>
+            <a
+              href={personalInfo.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 transition-colors hover:text-foreground"
+            >
+              <Linkedin className="h-4 w-4" aria-hidden="true" />
+              LinkedIn
+              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+            </a>
+            <a
+              href={`mailto:${personalInfo.email}`}
+              className="inline-flex items-center gap-2 transition-colors hover:text-foreground"
+            >
+              <Mail className="h-4 w-4" aria-hidden="true" />
+              Email
+            </a>
+          </motion.div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.2, ease: 'easeOut' }}
+          className="hidden lg:block"
+          aria-hidden="true"
+        >
+          <div className="overflow-hidden rounded-xl border border-border bg-surface">
+            <div className="flex items-center justify-between border-b border-border px-4 py-3">
+              <div className="flex gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-border" />
+                <span className="h-2.5 w-2.5 rounded-full bg-border" />
+                <span className="h-2.5 w-2.5 rounded-full bg-border" />
+              </div>
+              <span className="font-mono text-xs text-muted-foreground">
+                profile.ts
+              </span>
+            </div>
+            <pre className="overflow-x-auto p-6 font-mono text-[13px] leading-7 text-muted-foreground">
+              <code>
+                <span className="text-accent">export const</span> developer = {'{'}
+                {'\n'}
+                {'  '}name: <span className="text-foreground">&apos;Kurt Russel Dizon De Asis&apos;</span>,
+                {'\n'}
+                {'  '}role: <span className="text-foreground">&apos;Full-Stack Developer&apos;</span>,
+                {'\n'}
+                {'  '}focus: [
+                {'\n'}
+                {'    '}<span className="text-foreground">&apos;React&apos;</span>, <span className="text-foreground">&apos;TypeScript&apos;</span>, <span className="text-foreground">&apos;Next.js&apos;</span>,
+                {'\n'}
+                {'    '}<span className="text-foreground">&apos;Go&apos;</span>, <span className="text-foreground">&apos;Node.js&apos;</span>, <span className="text-foreground">&apos;Python&apos;</span>,
+                {'\n'}
+                {'  '}],
+                {'\n'}
+                {'  '}practices: [
+                {'\n'}
+                {'    '}<span className="text-foreground">&apos;Database Design&apos;</span>, <span className="text-foreground">&apos;REST APIs&apos;</span>,
+                {'\n'}
+                {'    '}<span className="text-foreground">&apos;Testing&apos;</span>, <span className="text-foreground">&apos;Deployment&apos;</span>,
+                {'\n'}
+                {'  '}],
+                {'\n'}
+                {'}'};
+              </code>
+            </pre>
+            <div className="flex items-center justify-between border-t border-border px-4 py-3 font-mono text-xs text-muted-foreground">
+              <span>3+ years building software</span>
+              <span className="text-accent">freelance · academic · business</span>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
